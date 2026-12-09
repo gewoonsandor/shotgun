@@ -2,6 +2,8 @@
   "files": {
     "includes": [
       "**",
+      "!.claude",
+      "!**/public",
       "!**/dist",
       "!**/drizzle",
       "!**/node_modules",
