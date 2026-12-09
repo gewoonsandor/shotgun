@@ -1,1 +1,5 @@
-{ "hooks": { "Stop": [ { "hooks": [ { "type": "command", "command": ".claude/hooks/require-commit.sh" } ] } ] } }
+{
+  "hooks": {
+    "Stop": [{ "hooks": [{ "type": "command", "command": ".claude/hooks/require-commit.sh" }] }]
+  }
+}

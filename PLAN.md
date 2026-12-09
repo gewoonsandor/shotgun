@@ -1,22 +1,23 @@
 # Shotgun — plan
 
-> *Calling shotgun* — the age-old sibling claim on the car.
+> _Calling shotgun_ — the age-old sibling claim on the car.
 > A private PWA for two brothers sharing one car: who has it, where it is, what it costs.
 
 ---
 
 ## 1. Scope
 
-| Feature | What it does |
-|---|---|
-| **Calendar** | Reserve the car for a time range. Overlaps are rejected by the database. Month grid plus an agenda list. Each person has their own color. |
-| **Parking map** | "I parked here" takes the current GPS position. Drag the pin to correct it, add an optional note (e.g. "P2, spot 41"), then save. Everyone sees the last position, and there is a "Navigate" deep link. |
+| Feature           | What it does                                                                                                                                                                                                   |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Calendar**      | Reserve the car for a time range. Overlaps are rejected by the database. Month grid plus an agenda list. Each person has their own color.                                                                      |
+| **Parking map**   | "I parked here" takes the current GPS position. Drag the pin to correct it, add an optional note (e.g. "P2, spot 41"), then save. Everyone sees the last position, and there is a "Navigate" deep link.        |
 | **Monthly costs** | Recurring costs (insurance, tax, parking permit, …) normalised to a monthly amount, plus one-off expenses (tyres, repair). Shows each person's share against what they paid, and the transfer that settles it. |
-| **Fuel costs** | Log the odometer after you drive. km are attributed per person, fuel purchases are logged, and cost/km = fuel spent ÷ km driven. Shows each person's balance and a **Settle** button that closes the period. |
-| **Auth** | Authentik SSO (OIDC). Only members of one Authentik group can log in. |
-| **Install** | Web app manifest and service worker, so it installs to the home screen on Android and iOS. |
+| **Fuel costs**    | Log the odometer after you drive. km are attributed per person, fuel purchases are logged, and cost/km = fuel spent ÷ km driven. Shows each person's balance and a **Settle** button that closes the period.   |
+| **Auth**          | Authentik SSO (OIDC). Only members of one Authentik group can log in.                                                                                                                                          |
+| **Install**       | Web app manifest and service worker, so it installs to the home screen on Android and iOS.                                                                                                                     |
 
 **Not building yet** (YAGNI):
+
 - push notifications
 - iCal feed
 - uneven cost splits
@@ -29,19 +30,19 @@ Each is noted where it would plug in.
 
 ## 2. Stack (lightweight, one language)
 
-| Layer | Choice | Why |
-|---|---|---|
-| Runtime / package manager / tests | **Bun** (workspaces, `bun test`) | One tool instead of node + npm + jest + tsx. |
-| Backend | **Hono** on Bun | About 14 kB, Web-standard Request/Response, built-in `serveStatic`, cookie helpers, and zod validator middleware. |
-| DB access | **Drizzle ORM** + `postgres` (porsager) driver, `drizzle-kit` migrations | Typed SQL with no runtime engine. Raw SQL is still available for the exclusion constraint. |
-| Auth | **`openid-client` v6** (Authorization Code + PKCE) against Authentik | Standard OIDC with discovery and no vendor SDK. Backend-for-frontend: the browser never sees tokens. |
-| Validation / shared types | **zod** in `packages/shared` | One schema for both the API validator and the frontend forms. |
-| Frontend | **Svelte 5 + Vite** (plain SPA, no SvelteKit) | Smallest runtime and no SSR to operate. Hono serves the built files. |
-| PWA | **vite-plugin-pwa** | Generates the manifest and a Workbox service worker that caches the app shell. |
-| Map | **Leaflet** + OpenStreetMap tiles | No API key. OSM tile policy is fine at 2 users. |
-| Calendar | **Hand-rolled** month grid + agenda (~150 lines of Svelte) | A few reservations per week doesn't justify a calendar library. Uses `Intl.DateTimeFormat` and native `<input type="datetime-local">`. |
-| Lint / format | **Biome** | One fast binary instead of eslint + prettier. |
-| Deploy | **One Docker image** (API also serves the SPA) + `docker-compose.yml` with Postgres | A single container sits behind your existing reverse proxy, the same one Authentik is on. |
+| Layer                             | Choice                                                                              | Why                                                                                                                                    |
+| --------------------------------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Runtime / package manager / tests | **Bun** (workspaces, `bun test`)                                                    | One tool instead of node + npm + jest + tsx.                                                                                           |
+| Backend                           | **Hono** on Bun                                                                     | About 14 kB, Web-standard Request/Response, built-in `serveStatic`, cookie helpers, and zod validator middleware.                      |
+| DB access                         | **Drizzle ORM** + `postgres` (porsager) driver, `drizzle-kit` migrations            | Typed SQL with no runtime engine. Raw SQL is still available for the exclusion constraint.                                             |
+| Auth                              | **`openid-client` v6** (Authorization Code + PKCE) against Authentik                | Standard OIDC with discovery and no vendor SDK. Backend-for-frontend: the browser never sees tokens.                                   |
+| Validation / shared types         | **zod** in `packages/shared`                                                        | One schema for both the API validator and the frontend forms.                                                                          |
+| Frontend                          | **Svelte 5 + Vite** (plain SPA, no SvelteKit)                                       | Smallest runtime and no SSR to operate. Hono serves the built files.                                                                   |
+| PWA                               | **vite-plugin-pwa**                                                                 | Generates the manifest and a Workbox service worker that caches the app shell.                                                         |
+| Map                               | **Leaflet** + OpenStreetMap tiles                                                   | No API key. OSM tile policy is fine at 2 users.                                                                                        |
+| Calendar                          | **Hand-rolled** month grid + agenda (~150 lines of Svelte)                          | A few reservations per week doesn't justify a calendar library. Uses `Intl.DateTimeFormat` and native `<input type="datetime-local">`. |
+| Lint / format                     | **Biome**                                                                           | One fast binary instead of eslint + prettier.                                                                                          |
+| Deploy                            | **One Docker image** (API also serves the SPA) + `docker-compose.yml` with Postgres | A single container sits behind your existing reverse proxy, the same one Authentik is on.                                              |
 
 ---
 
@@ -93,6 +94,7 @@ shotgun/
 ```
 
 **Scripts** (root `package.json`):
+
 - `dev`: runs `bun --filter '*' dev`, which starts the API on :3000 with `--watch` and Vite on :5173 with an `/api` proxy.
 - `check`: runs `biome check . && bun --filter '*' typecheck && bun test`.
 - `db:generate`, `db:migrate`: `drizzle-kit`.
@@ -136,6 +138,7 @@ Odometer rule: a new `km` must be ≥ the latest reading. This is checked inside
 ## 5. Cost calculations (`packages/shared/costs.ts`, pure + tested)
 
 ### Monthly
+
 1. Convert each active recurring cost to a monthly amount: month → ×1, quarter → ÷3, year → ÷12, rounded to the cent. The rounding remainder goes to the payer so the totals stay exact.
 2. Add one-off expenses whose `spent_on` falls in the month.
 3. Each person's share is total ÷ N (equal split). Their balance is what they paid minus their share.
@@ -143,11 +146,13 @@ Odometer rule: a new `km` must be ≥ the latest reading. This is checked inside
 5. **Settle month** writes a `settlements` row. The UI then shows the month as "settled ✓ on <date>".
 
 Worked example:
+
 - Insurance €600/yr → €50/mo, tax €240/yr → €20/mo, permit €15/mo. Total €85.
 - Brother pays all three. Each person's share is €42.50.
 - **Sandor → Brother €42.50.**
 
 ### Fuel (settleable periods)
+
 - A period runs from the last fuel settlement's closing reading up to the latest reading.
 - km per person = the sum of the segments they logged.
 - cost/km = fuel purchases in the period ÷ total km in the period.
@@ -155,12 +160,12 @@ Worked example:
 
 Worked example:
 
-| Reading | Who | km driven |
-|---|---|---|
-| 10 000 (baseline) | — | — |
-| 10 250 | Sandor | 250 |
-| 10 400 | Brother | 150 |
-| 10 500 | Sandor | 100 |
+| Reading           | Who     | km driven |
+| ----------------- | ------- | --------- |
+| 10 000 (baseline) | —       | —         |
+| 10 250            | Sandor  | 250       |
+| 10 400            | Brother | 150       |
+| 10 500            | Sandor  | 100       |
 
 - Fuel bought: Brother €60, Sandor €15, so €75 total. Over 500 km that is **€0.15/km**.
 - Sandor owes €52.50 and paid €15, so his balance is −€37.50. Brother owes €22.50 and paid €60, so his balance is +€37.50.
@@ -169,6 +174,7 @@ Worked example:
 > ponytail: actual-spend cost/km ignores the fuel left in the tank at the settle point. Over months this evens out. If it doesn't, switch to settling only at a full tank (`fuel_purchases.odometer_km` is already captured for that).
 
 Tests (`costs.test.ts`, `bun test`):
+
 - both worked examples above
 - rounding remainder conservation (sum of shares == total)
 - an empty period
@@ -206,11 +212,12 @@ GET  /fuel/summary          (open period)            POST /fuel/settle
   - `SESSION_SECRET`
 
 **Authentik setup** (documented in the README):
-1. Create an *OAuth2/OpenID Provider* of type **confidential**.
+
+1. Create an _OAuth2/OpenID Provider_ of type **confidential**.
 2. Set the redirect URI to `${PUBLIC_URL}/api/auth/callback`.
 3. Use scopes `openid profile email` and an RS256 signing key.
-4. Create an *Application* with slug `shotgun`.
-5. Add a *policy binding* to the `shotgun` group.
+4. Create an _Application_ with slug `shotgun`.
+5. Add a _policy binding_ to the `shotgun` group.
 
 ---
 
@@ -223,6 +230,7 @@ cd shotgun && npx impeccable install        # choose Claude Code (+ others you u
 ```
 
 Workflow, which is also written into AGENTS.md:
+
 1. **`/impeccable init`** → writes `PRODUCT.md`. Feed it this context:
    > Two brothers share one car. Used one-handed on a phone, often standing next to the car or in a parking garage with poor signal. The top tasks take under 10 seconds: "where is the car", "is it free Saturday", "log km", "what do I owe". Money must be unambiguous. Dutch/English locale, €.
 2. **`/impeccable design`** per screen, in this order: Home → Calendar → Map/park flow → Fuel → Monthly → Settings. Go code-led (build directly). A two-user utility doesn't need mockup rounds.
@@ -230,6 +238,7 @@ Workflow, which is also written into AGENTS.md:
 4. **`/impeccable critique`** after each screen, and **`/impeccable audit`** before calling a phase done (a11y, responsive, perf).
 
 Seed direction for the direction picker. Impeccable decides the final look.
+
 - **"Glovebox"** concept: a calm, utilitarian instrument-panel feel.
   - Big tabular numerals for km and €.
   - One accent color per brother, reused for calendar blocks, map pins and balances.
@@ -264,6 +273,7 @@ Seed direction for the direction picker. Impeccable decides the final look.
 ## 9. Agent files and the commit discipline
 
 ### `AGENTS.md` (single source of truth)
+
 ```markdown
 # Shotgun — agent guide
 
@@ -272,11 +282,13 @@ apps/web (Svelte 5 + Vite + vite-plugin-pwa + Leaflet), packages/shared (zod sch
 Read PLAN.md for scope; PRODUCT.md and DESIGN.md for UI decisions.
 
 ## Commands
-- `docker compose up -d db` then `bun run dev`  (api :3000, web :5173 proxies /api)
-- `bun run check`  — biome + typecheck + tests. Must pass before every commit.
+
+- `docker compose up -d db` then `bun run dev` (api :3000, web :5173 proxies /api)
+- `bun run check` — biome + typecheck + tests. Must pass before every commit.
 - `bun run db:generate` after editing apps/api/src/db/schema.ts; commit the SQL with the schema change.
 
 ## Rules
+
 - Money = integer cents, distance = integer km. No floats in storage or math.
 - All cost logic lives in packages/shared/costs.ts as pure functions with tests. Routes only load data and call it.
 - Validate every request body with the shared zod schema (`zValidator`).
@@ -285,7 +297,9 @@ Read PLAN.md for scope; PRODUCT.md and DESIGN.md for UI decisions.
 - UI work: use the Impeccable skill (`/impeccable design|critique|audit`). Follow DESIGN.md tokens; no raw hex in components.
 
 ## Commits — mandatory
+
 Commit after every working, verified step. Never end a session with uncommitted changes (a Stop hook enforces this).
+
 - Format: Conventional Commits `type(scope): imperative summary` ≤ 72 chars.
   types: feat fix refactor perf test docs build ci chore style
   scopes: api web shared db auth pwa design infra docs
@@ -293,17 +307,20 @@ Commit after every working, verified step. Never end a session with uncommitted 
 - Body (wrap 72): WHY the change was made and any decision/tradeoff. Not a file list.
 - Run `bun run check` first. Never commit failing checks, secrets, or `.env`.
 - Good: `feat(fuel): attribute km segments to the driver who logged them`
-- Bad:  `update files`, `wip`, `fix stuff`, `feat: add things and also refactor`
+- Bad: `update files`, `wip`, `fix stuff`, `feat: add things and also refactor`
 ```
 
 ### `CLAUDE.md`
+
 ```markdown
 @AGENTS.md
 ```
 Claude Code expands `@` imports, so there is one source and no drift. Codex, Cursor and others read `AGENTS.md` directly.
 
 ### Enforcement: three layers, all tiny
+
 1. **`.githooks/commit-msg`** rejects messages that aren't Conventional Commits (this applies to humans too):
+
    ```sh
    #!/bin/sh
    grep -qE '^(feat|fix|refactor|perf|test|docs|build|ci|chore|style|revert)(\([a-z-]+\))?!?: .{1,72}$' "$1" \
@@ -313,11 +330,13 @@ Claude Code expands `@` imports, so there is one source and no drift. Codex, Cur
 3. **Claude Code Stop hook** means the agent can't finish a turn with a dirty tree, so it must commit.
 
    `.claude/settings.json`:
+
    ```json
    { "hooks": { "Stop": [ { "hooks": [ { "type": "command", "command": ".claude/hooks/require-commit.sh" } ] } ] } }
    ```
 
    `.claude/hooks/require-commit.sh`:
+
    ```sh
    #!/bin/sh
    # stop_hook_active=true means we already blocked once this turn → let it stop (no loop)
@@ -332,6 +351,7 @@ Claude Code expands `@` imports, so there is one source and no drift. Codex, Cur
 ## 10. Build phases (each item is one or a few commits)
 
 **Phase 0: skeleton**
+
 - `chore: init bun workspace, biome, tsconfig`
 - `chore(infra): add commit-msg/pre-commit hooks and Claude Stop hook`
 - `docs: add AGENTS.md, CLAUDE.md, PLAN.md`
@@ -339,6 +359,7 @@ Claude Code expands `@` imports, so there is one source and no drift. Codex, Cur
 - `chore(design): install impeccable` → `/impeccable init` → `docs(design): add PRODUCT.md`
 
 **Phase 1: auth and shell**
+
 - `feat(db): users and sessions tables`
 - `feat(auth): authentik OIDC login with PKCE and cookie sessions`
 - `feat(web): app shell, router, bottom nav, api client with 401 redirect`
@@ -346,27 +367,32 @@ Claude Code expands `@` imports, so there is one source and no drift. Codex, Cur
 - **Verify:** log in through Authentik, then install to the home screen on a phone.
 
 **Phase 2: calendar**
+
 - `feat(db): reservations with overlap exclusion constraint`
 - `feat(api): reservation CRUD, 409 on overlap`
 - `feat(web): month grid + agenda + reservation sheet` (Impeccable design → critique)
 - `docs(design): add DESIGN.md` (`/impeccable document`)
 
 **Phase 3: parking**
+
 - `feat(api): parking spots`
 - `feat(web): map screen, "I parked here" with geolocation + draggable pin, navigate link`
 
 **Phase 4: costs**
+
 - `feat(shared): monthly + fuel cost math with tests`. Write this **first** in the phase.
 - `feat(api): recurring costs, expenses, monthly summary + settle`
 - `feat(api): odometer readings, fuel purchases, fuel summary + settle`
 - `feat(web): costs screen with Monthly | Fuel tabs, log-km and add-fuel sheets`
 
 **Phase 5: home and polish**
+
 - `feat(web): home dashboard (now/next, last spot, balances, quick actions)`
 - `/impeccable audit` → `fix(web): …` commits per finding
 - `docs: README with Authentik setup and deploy`
 
 **Done when** both brothers can, from the installed app on their phones:
+
 1. log in through Authentik
 2. reserve the car, and see the other's reservation get rejected when it overlaps
 3. mark where the car is parked
@@ -377,6 +403,7 @@ Claude Code expands `@` imports, so there is one source and no drift. Codex, Cur
 ---
 
 ## Later, when actually wanted
+
 - **iCal feed:** `/api/calendar.ics?token=…` so reservations show in the phone's own calendar. About 40 lines.
 - **Web Push** when the other person reserves the car. Needs VAPID keys and a `push_subscriptions` table.
 - **Uneven split:** a `users.share_pct` column. `costs.ts` already takes shares as an input, so no rewrite.
