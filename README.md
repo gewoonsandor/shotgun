@@ -12,7 +12,7 @@ bun run db:migrate            # export DATABASE_URL first, or use `bun --env-fil
 bun run dev                   # api :3000, web :5173 (open http://localhost:5173/api/auth/login?as=You, then ?as=Brother in another browser)
 bun run check                 # biome + typecheck + tests
 ```
-On NixOS the Biome binary from npm cannot run: `export BIOME_BINARY=$(which biome)` from `nixpkgs#biome`.
+With Nix: `direnv allow` (or `nix develop`) gives you bun, biome, postgres and the right `BIOME_BINARY` and `DATABASE_URL`. The npm Biome binary can't run on NixOS, which is why the flake points at the nixpkgs one.
 
 ## Authentik
 
