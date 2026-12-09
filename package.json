@@ -1,0 +1,17 @@
+{
+  "name": "shotgun",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev": "bun --filter '*' dev",
+    "check": "biome check . && bun --filter '*' typecheck && bun test",
+    "db:generate": "bun --filter @shotgun/api db:generate",
+    "db:migrate": "bun --filter @shotgun/api db:migrate",
+    "build": "bun --filter @shotgun/web build",
+    "prepare": "git config core.hooksPath .githooks"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.0.0",
+    "typescript": "^5.6.0"
+  }
+}
