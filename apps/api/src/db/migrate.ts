@@ -6,7 +6,8 @@ const url = process.env.DATABASE_URL;
 if (!url) throw new Error("DATABASE_URL required");
 const conn = postgres(url, { max: 1 });
 await migrate(drizzle(conn), {
-  migrationsFolder: new URL("../../drizzle", import.meta.url).pathname,
+  migrationsFolder:
+    process.env.MIGRATIONS_DIR ?? new URL("../../drizzle", import.meta.url).pathname,
 });
 await conn.end();
 console.log("migrations applied");

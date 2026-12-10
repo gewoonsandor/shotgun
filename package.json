@@ -11,7 +11,7 @@
     "check": "biome check . && bun --filter '*' typecheck && bun test",
     "db:generate": "bun --filter @shotgun/api db:generate",
     "db:migrate": "bun --filter @shotgun/api db:migrate",
-    "build": "bun --filter @shotgun/web build",
+    "build": "bun --filter '*' build",
     "prepare": "git config core.hooksPath .githooks"
   },
   "devDependencies": {

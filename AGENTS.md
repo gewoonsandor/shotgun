@@ -10,6 +10,7 @@ Read PLAN.md for scope; PRODUCT.md and DESIGN.md for UI decisions.
 - `bun run check` — biome + typecheck + tests. Must pass before every commit.
 - `bun run db:generate` after editing apps/api/src/db/schema.ts; commit the SQL with the schema change.
 - Local login without Authentik: set `DEV_LOGIN=1` (never in production).
+- Dependencies: change them with bun, then run `scripts/npm-lock.sh` and commit `package-lock.json`. The Docker image builds with npm and runs on Node (no Bun in the image: target servers may lack SSE4.2). Keep server code runtime-neutral (no `Bun.*`, no `hono/bun`).
 
 ## Rules
 

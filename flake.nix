@@ -10,9 +10,10 @@
     in {
       devShells = forAll (pkgs: {
         default = pkgs.mkShell {
-          packages = with pkgs; [ bun biome postgresql librsvg ];
-          # npm's prebuilt Biome binary can't run on NixOS; use the nixpkgs one.
+          packages = with pkgs; [ bun nodejs_22 biome esbuild postgresql librsvg ];
+          # npm's prebuilt Biome/esbuild binaries can't run on NixOS; use the nixpkgs ones.
           BIOME_BINARY = "${pkgs.biome}/bin/biome";
+          ESBUILD_BINARY_PATH = "${pkgs.esbuild}/bin/esbuild";
           shellHook = ''
             export DATABASE_URL="''${DATABASE_URL:-postgres://shotgun:shotgun@localhost:5432/shotgun}"
           '';

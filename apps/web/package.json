@@ -8,7 +8,7 @@
     "typecheck": "svelte-check --tsconfig ./tsconfig.json"
   },
   "dependencies": {
-    "@shotgun/shared": "workspace:*",
+    "@shotgun/shared": "*",
     "leaflet": "^1.9.4"
   },
   "devDependencies": {

@@ -45,6 +45,8 @@ docker compose --profile prod up -d --build
 ```
 Put it behind an HTTPS reverse proxy. HTTPS is required for geolocation and for installing the PWA. Never set `DEV_LOGIN` in production (the app refuses to start with it when `NODE_ENV=production`). On a phone: open the site, then Add to Home Screen.
 
+The image is Node-only (the server runs an esbuild bundle), so it works on old CPUs without SSE4.2, where Bun can't run. Bun is only used for local development and tests.
+
 ## Offline
 
 Odometer readings and parking spots are saved in IndexedDB with a client-made id and sync on reconnect and when the app is opened (iOS has no background sync). If the server rejects one at sync, for example because the other person logged a higher odometer value, it shows in the bar at the top with a Discard button. The last loaded screens are cached for reading.

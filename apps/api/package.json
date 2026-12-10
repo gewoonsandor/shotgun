@@ -4,13 +4,15 @@
   "type": "module",
   "scripts": {
     "dev": "bun --watch src/index.ts",
-    "start": "bun src/index.ts",
+    "build": "esbuild src/index.ts src/db/migrate.ts --bundle --platform=node --format=esm --target=node22 --outdir=dist --banner:js=\"import{createRequire}from'node:module';const require=createRequire(import.meta.url);\"",
+    "start": "node dist/index.js",
     "typecheck": "tsc -p .",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "bun src/db/migrate.ts"
   },
   "dependencies": {
-    "@shotgun/shared": "workspace:*",
+    "@hono/node-server": "^2.1.11",
+    "@shotgun/shared": "*",
     "drizzle-orm": "^0.45.4",
     "hono": "^4",
     "openid-client": "^6.9.1",
@@ -18,6 +20,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "drizzle-kit": "^0.31.11"
+    "drizzle-kit": "^0.31.11",
+    "esbuild": "^0.28.2"
   }
 }
