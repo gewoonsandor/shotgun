@@ -4,3 +4,5 @@ dist
 *.log
 apps/web/dev-dist
 .direnv
+.claude/skills
+.claude/agents
