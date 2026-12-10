@@ -19,7 +19,7 @@ Operate. Scanability, plain words and precision outrank expression.
 
 - State the situation as a sentence ("You owe Brother EUR 25.00"), then show the detail.
 - Money and distance are unambiguous: tabular numerals, one currency format.
-- Two people, two colours; the colour follows the person across calendar, map and balances.
+- One colour per person (six distinct, then they repeat); the colour follows the person across calendar, map and balances.
 - Light or dark follows the phone; the use scene is sunlight and dim garages, so both must pass contrast.
 
 ## Anti-references

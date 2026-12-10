@@ -6,7 +6,7 @@ import {
   recurringInput,
   settleMonthInput,
 } from "@shotgun/shared";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, lt } from "drizzle-orm";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { z } from "zod";
@@ -18,9 +18,16 @@ import { body, query } from "../http";
 type V = { Variables: { user: AuthUser } };
 
 async function loadMonth(m: string) {
-  const userIds = (await db.select({ id: users.id }).from(users).orderBy(users.createdAt)).map(
-    (u) => u.id,
-  );
+  // Only people who had joined by the end of that month share its costs.
+  const [y, mo] = m.split("-").map(Number) as [number, number];
+  const joinedBefore = new Date(Date.UTC(y, mo, 1));
+  const userIds = (
+    await db
+      .select({ id: users.id })
+      .from(users)
+      .where(lt(users.createdAt, joinedBefore))
+      .orderBy(users.createdAt)
+  ).map((u) => u.id);
   const [recurring, oneOffs] = await Promise.all([
     db.select().from(recurringCosts),
     db.select().from(expenses),

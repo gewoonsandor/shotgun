@@ -69,13 +69,20 @@ class AppState {
       this.toast = "";
     }, 3500);
   }
-  /** Plain-words balance from my point of view. */
+  /** Plain-words balance from my point of view; handles several people. */
   owes(transfers: Transfer[], money: (c: number) => string): string {
-    const mine = transfers.find((t) => t.from === this.me?.id || t.to === this.me?.id);
-    if (!mine) return "All square";
-    return mine.from === this.me?.id
-      ? `You owe ${this.user(mine.to)?.name} ${money(mine.amountCents)}`
-      : `${this.user(mine.from)?.name} owes you ${money(mine.amountCents)}`;
+    const me = this.me?.id;
+    const list = (xs: string[]) => new Intl.ListFormat(navigator.language).format(xs);
+    const owe = transfers
+      .filter((t) => t.from === me)
+      .map((t) => `${this.user(t.to)?.name} ${money(t.amountCents)}`);
+    const owed = transfers
+      .filter((t) => t.to === me)
+      .map((t) => `${this.user(t.from)?.name} ${money(t.amountCents)}`);
+    if (!owe.length && !owed.length) return "All square";
+    return [owe.length ? `You owe ${list(owe)}` : "", owed.length ? `owed by ${list(owed)}` : ""]
+      .filter(Boolean)
+      .join(", ");
   }
 }
 

@@ -104,3 +104,47 @@ describe("fuel", () => {
 test("splitProportional conserves total", () => {
   expect(splitProportional(100, [1, 1, 1]).reduce((a, b) => a + b, 0)).toBe(100);
 });
+
+describe("more than two people", () => {
+  test("monthly: three people split equally and each debtor pays the creditor", () => {
+    const r = monthlySummary({
+      month: "2026-12",
+      userIds: ["a", "b", "c"],
+      recurring: [],
+      expenses: [{ amountCents: 9000, paidBy: "a", spentOn: "2026-12-01" }],
+    });
+    expect(r.transfers).toEqual([
+      { from: "b", to: "a", amountCents: 3000 },
+      { from: "c", to: "a", amountCents: 3000 },
+    ]);
+  });
+
+  test("monthly: a payer missing from userIds still takes part", () => {
+    const r = monthlySummary({
+      month: "2026-12",
+      userIds: ["a"],
+      recurring: [],
+      expenses: [{ amountCents: 1000, paidBy: "late", spentOn: "2026-12-01" }],
+    });
+    expect(r.balances.map((b) => b.userId).sort()).toEqual(["a", "late"]);
+    expect(r.transfers).toEqual([{ from: "a", to: "late", amountCents: 500 }]);
+  });
+
+  test("fuel: three drivers settle by km, balances sum to zero", () => {
+    const r = fuelSummary({
+      userIds: ["a", "b", "c"],
+      baselineKm: 0,
+      readings: [
+        { userId: "a", km: 100 },
+        { userId: "b", km: 300 },
+        { userId: "c", km: 400 },
+      ],
+      purchases: [{ paidBy: "a", amountCents: 4000 }],
+    });
+    expect(r.balances.reduce((s, b) => s + b.balanceCents, 0)).toBe(0);
+    expect(r.transfers).toEqual([
+      { from: "b", to: "a", amountCents: 2000 },
+      { from: "c", to: "a", amountCents: 1000 },
+    ]);
+  });
+});

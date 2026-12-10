@@ -53,7 +53,7 @@ export function splitProportional(total: number, weights: number[]): number[] {
   return parts;
 }
 
-/** Greedy debtor -> creditor matching. Two people => at most one transfer. */
+/** Greedy debtor -> creditor matching. N people => at most N-1 transfers. */
 export function transfersFor(balances: Balance[]): Transfer[] {
   const debtors = balances
     .filter((b) => b.balanceCents < 0)
@@ -99,7 +99,7 @@ export function monthlySummary(input: {
   recurring: RecurringCost[];
   expenses: Expense[];
 }): MonthlySummary {
-  const { month, userIds } = input;
+  const { month } = input;
   const first = `${month}-01`;
   const last = `${month}-31`; // string compare only; every month <= "-31"
   const paid = new Map<string, number>();
@@ -118,6 +118,8 @@ export function monthlySummary(input: {
     oneOffCents += e.amountCents;
     add(e.paidBy, e.amountCents);
   }
+  // Anyone who paid took part that month, even if they joined later than the others.
+  const userIds = [...new Set([...input.userIds, ...paid.keys()])];
   const totalCents = recurringCents + oneOffCents;
   const shares = splitProportional(
     totalCents,

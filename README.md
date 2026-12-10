@@ -1,6 +1,6 @@
 # Shotgun
 
-Share a car with one other person: a reservations calendar, a "the car is parked here" map pin, a monthly cost split and per-km fuel settlement. A small self-hosted web app you can install on your phone (PWA), with login through your own [Authentik](https://goauthentik.io/).
+Share a car with a few people (built for two, works for more): a reservations calendar, a "the car is parked here" map pin, a monthly cost split and per-km fuel settlement. A small self-hosted web app you can install on your phone (PWA), with login through your own [Authentik](https://goauthentik.io/).
 
 > **Disclaimer:** this project was written entirely by AI (Claude, via Claude Code), directed by a human who reviewed the behaviour but not every line. It runs fine for its author's two-person use. Read the code and test it before trusting it with anything that matters, and expect rough edges.
 

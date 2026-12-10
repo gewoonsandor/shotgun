@@ -1,6 +1,6 @@
 # Shotgun — agent guide
 
-Car-sharing PWA for two people. Bun monorepo: apps/api (Hono+Drizzle+Postgres, Authentik OIDC),
+Car-sharing PWA for a small group (built for two, works for more). Bun monorepo: apps/api (Hono+Drizzle+Postgres, Authentik OIDC),
 apps/web (Svelte 5 + Vite + vite-plugin-pwa + Leaflet), packages/shared (zod schemas + cost math).
 Read PLAN.md for scope; PRODUCT.md and DESIGN.md for UI decisions.
 
