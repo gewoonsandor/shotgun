@@ -1,10 +1,10 @@
 import { parkingInput } from "@shotgun/shared";
-import { desc } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import type { AuthUser } from "../auth";
 import { db } from "../db/client";
 import { parkingSpots } from "../db/schema";
-import { body } from "../http";
+import { body, clientTime } from "../http";
 
 export const parkingRoutes = new Hono<{ Variables: { user: AuthUser } }>()
   .get("/current", async (c) => {
@@ -19,10 +19,20 @@ export const parkingRoutes = new Hono<{ Variables: { user: AuthUser } }>()
     c.json(await db.select().from(parkingSpots).orderBy(desc(parkingSpots.createdAt)).limit(20)),
   )
   .post("/", async (c) => {
-    const input = await body(c, parkingInput);
+    const { id, createdAt, ...input } = await body(c, parkingInput);
     const [row] = await db
       .insert(parkingSpots)
-      .values({ ...input, userId: c.var.user.id })
+      .values({ ...input, id, createdAt: clientTime(createdAt), userId: c.var.user.id })
+      .onConflictDoNothing()
       .returning();
-    return c.json(row, 201);
+    if (row) return c.json(row, 201);
+    // Same id already stored: a retried offline upload.
+    return c.json(
+      (
+        await db
+          .select()
+          .from(parkingSpots)
+          .where(eq(parkingSpots.id, id as string))
+      )[0],
+    );
   });

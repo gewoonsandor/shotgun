@@ -31,3 +31,7 @@ Put it behind your HTTPS reverse proxy. HTTPS is required for geolocation and fo
 ## Install on a phone
 
 Open the site in Chrome/Safari > Add to Home Screen.
+
+## Offline
+
+The installed app works offline for logging the odometer and marking the parking spot. They are saved in IndexedDB with a client-made id and sync when you're back online (on reconnect and when the app is opened; iOS has no background sync). If the server rejects one at sync (e.g. the odometer went backwards because the other person logged a higher value), it shows up in the bar at the top with a Discard button. Last-loaded screens are cached for reading. Reservations and all money actions (fuel purchases, expenses, fixed costs, settling) need a connection on purpose.

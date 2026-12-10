@@ -1,5 +1,6 @@
 import type { Transfer } from "@shotgun/shared";
-import { api } from "./api";
+import { ApiError, api } from "./api";
+import { dropItem, type Kind, loadOutbox, net, putItem } from "./outbox.svelte";
 import type { User } from "./types";
 
 class AppState {
@@ -10,6 +11,50 @@ class AppState {
 
   async load() {
     [this.me, this.users] = await Promise.all([api.get<User>("/me"), api.get<User[]>("/users")]);
+  }
+  /**
+   * Send now; if the server is unreachable, queue it in IndexedDB and sync later.
+   * Server-side rejections (validation, ordering) still throw so forms can show them.
+   */
+  async send(kind: Kind, path: string, body: Record<string, unknown>, label: string) {
+    const at = new Date().toISOString();
+    const stamped = {
+      ...body,
+      id: crypto.randomUUID(),
+      [kind === "parking" ? "createdAt" : "recordedAt"]: at,
+    };
+    try {
+      await api.post(path, stamped);
+      return "sent" as const;
+    } catch (e) {
+      if (!(e instanceof ApiError && e.status === 0)) throw e;
+      await putItem({ id: stamped.id, kind, path, body: stamped, label, at });
+      return "queued" as const;
+    }
+  }
+  #flushing = false;
+  /** Replay the queue in order. Stops when offline; marks items the server rejects. */
+  async flush() {
+    if (this.#flushing) return;
+    this.#flushing = true;
+    try {
+      await loadOutbox();
+      let synced = 0;
+      for (const it of net.items) {
+        if (it.error) continue;
+        try {
+          await api.post(it.path, it.body);
+          await dropItem(it.id);
+          synced++;
+        } catch (e) {
+          if (e instanceof ApiError && e.status === 0) break;
+          await putItem({ ...it, error: (e as Error).message });
+        }
+      }
+      if (synced) this.say(`Synced ${synced} change${synced > 1 ? "s" : ""}`);
+    } finally {
+      this.#flushing = false;
+    }
   }
   user(id: string) {
     return this.users.find((u) => u.id === id);

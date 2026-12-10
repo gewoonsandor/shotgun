@@ -24,3 +24,7 @@ export function pgCode(e: unknown): string | undefined {
   const x = e as { code?: string; cause?: { code?: string } };
   return x?.code ?? x?.cause?.code;
 }
+
+/** Client-supplied event time, never in the future. */
+export const clientTime = (iso?: string) =>
+  iso ? new Date(Math.min(Date.parse(iso), Date.now())) : undefined;

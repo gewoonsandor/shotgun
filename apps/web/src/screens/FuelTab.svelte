@@ -27,10 +27,12 @@
   async function logKm(e: SubmitEvent) {
     e.preventDefault();
     try {
-      await api.post("/fuel/readings", { km: Number.parseInt(kmValue, 10) });
+      const km = Number.parseInt(kmValue, 10);
+      const r = await app.send("reading", "/fuel/readings", { km }, `odometer ${km}`);
       kmOpen = false;
       kmValue = "";
-      await done("Odometer saved")();
+      if (r === "queued") app.say("Saved on this phone, will sync when online");
+      else await done("Odometer saved")();
     } catch (err) {
       error = (err as Error).message;
     }

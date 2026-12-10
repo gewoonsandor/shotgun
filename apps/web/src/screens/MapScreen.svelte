@@ -94,10 +94,11 @@
     busy = true;
     const { lat, lng } = marker.getLatLng();
     try {
-      spot = await api.post<Spot>("/parking", { lat, lng, accuracyM: accuracy, note });
+      const queued = (await app.send("parking", "/parking", { lat, lng, accuracyM: accuracy, note }, "parking spot")) === "queued";
+      spot = { id: "", userId: app.me?.id ?? "", lat, lng, accuracyM: accuracy, note, createdAt: new Date().toISOString() };
       placing = false;
       showSpot(spot);
-      app.say("Parking spot saved");
+      app.say(queued ? "Saved on this phone, will sync when online" : "Parking spot saved");
     } catch (e) {
       hint = (e as Error).message;
     } finally {

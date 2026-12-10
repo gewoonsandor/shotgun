@@ -17,6 +17,9 @@ export const parkingInput = z.object({
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
   accuracyM: z.number().int().min(0).max(100000).nullish(),
+  // Offline queue: client-made id makes retries idempotent; time is when it really happened.
+  id: z.uuid().optional(),
+  createdAt: z.iso.datetime({ offset: true }).optional(),
   note: z.string().max(200).default(""),
 });
 export type ParkingInput = z.infer<typeof parkingInput>;
@@ -37,7 +40,11 @@ export const expenseInput = z.object({
 });
 export type ExpenseInput = z.infer<typeof expenseInput>;
 
-export const readingInput = z.object({ km: z.number().int().min(0).max(5_000_000) });
+export const readingInput = z.object({
+  km: z.number().int().min(0).max(5_000_000),
+  id: z.uuid().optional(),
+  recordedAt: z.iso.datetime({ offset: true }).optional(),
+});
 export const fuelPurchaseInput = z.object({
   amountCents: cents,
   liters: z.number().positive().max(500).nullish(),

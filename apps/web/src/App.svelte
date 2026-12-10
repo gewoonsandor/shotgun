@@ -1,7 +1,9 @@
 <script lang="ts">
   
   import { app, route } from "./lib/app.svelte";
-import Icon from "./lib/Icon.svelte";
+  import Icon from "./lib/Icon.svelte";
+  import { net } from "./lib/outbox.svelte";
+  import SyncBar from "./lib/SyncBar.svelte";
   import Calendar from "./screens/Calendar.svelte";
   import Costs from "./screens/Costs.svelte";
   import Home from "./screens/Home.svelte";
@@ -15,8 +17,19 @@ import Icon from "./lib/Icon.svelte";
 
   app
     .load()
-    .then(() => (ready = true))
+    .then(() => {
+      ready = true;
+      app.flush();
+    })
     .catch((e) => (failed = e.message));
+
+  window.addEventListener("online", async () => {
+    await app.flush();
+    if (net.staleAt) location.reload(); // screens were showing cached data
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") app.flush();
+  });
 
   const tabs = [
     { href: "#/", label: "Home", icon: "home", active: (p: string) => p === "/" },
@@ -29,6 +42,7 @@ import Icon from "./lib/Icon.svelte";
 {#if failed}
   <main class="screen"><h1>Can't reach the server</h1><p class="muted">{failed}</p></main>
 {:else if ready}
+  <SyncBar />
   {#key path.startsWith("/costs") ? "/costs" : path}
     {#if path.startsWith("/calendar")}
       <Calendar />

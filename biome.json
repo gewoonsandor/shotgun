@@ -2,6 +2,7 @@
   "files": {
     "includes": [
       "**",
+      "!.direnv",
       "!.claude",
       "!**/public",
       "!**/dist",

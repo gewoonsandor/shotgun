@@ -5,7 +5,7 @@ import { HTTPException } from "hono/http-exception";
 import type { AuthUser } from "../auth";
 import { db } from "../db/client";
 import { fuelPurchases, odometerReadings, settlements, users } from "../db/schema";
-import { body } from "../http";
+import { body, clientTime } from "../http";
 
 type V = { Variables: { user: AuthUser } };
 
@@ -51,14 +51,18 @@ export const fuelRoutes = new Hono<V>()
     ),
   )
   .post("/readings", async (c) => {
-    const { km } = await body(c, readingInput);
+    const { km, id, recordedAt } = await body(c, readingInput);
+    if (id) {
+      const [dup] = await db.select().from(odometerReadings).where(eq(odometerReadings.id, id));
+      if (dup) return c.json(dup); // retried offline upload
+    }
     const [last] = await db.select({ km: max(odometerReadings.km) }).from(odometerReadings);
     if (last?.km != null && km < last.km) {
       throw new HTTPException(422, { message: `Must be at least ${last.km} km (last reading)` });
     }
     const [row] = await db
       .insert(odometerReadings)
-      .values({ km, userId: c.var.user.id })
+      .values({ km, id, recordedAt: clientTime(recordedAt), userId: c.var.user.id })
       .returning();
     return c.json(row, 201);
   })
